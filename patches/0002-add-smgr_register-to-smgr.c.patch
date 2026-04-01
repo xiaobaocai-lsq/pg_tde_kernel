@@ -1,0 +1,37 @@
+--- /tmp/pg16src/postgresql-16.8/src/backend/storage/smgr/smgr.c	2025-02-17 21:13:08.000000000 +0000
++++ /tmp/pg16-mod/src/backend/storage/smgr/smgr.c	2026-04-01 01:17:43.245281032 +0000
+@@ -67,7 +67,7 @@
+ 	void		(*smgr_immedsync) (SMgrRelation reln, ForkNumber forknum);
+ } f_smgr;
+ 
+-static const f_smgr smgrsw[] = {
++const f_smgr smgrsw[] = {
+ 	/* magnetic disk */
+ 	{
+ 		.smgr_init = mdinit,
+@@ -89,7 +89,7 @@
+ 	}
+ };
+ 
+-static const int NSmgr = lengthof(smgrsw);
++const int NSmgr = lengthof(smgrsw);
+ 
+ /*
+  * Each backend has a hashtable that stores all extant SMgrRelation objects.
+@@ -792,3 +792,16 @@
+ 	smgrreleaseall();
+ 	return true;
+ }
++
++/* pg_tde_kernel: smgr_register for TDE extension support */
++int smgr_register(const f_smgr *smgr, Size extra) {
++    int our_smgr_id;
++    if (NSmgr >= 8) ereport(ERROR, (errcode(ERRCODE_PROGRAM_LIMIT_EXCEEDED),
++        errmsg("too many storage managers (maximum 8)")));
++    our_smgr_id = NSmgr;
++    smgrsw[our_smgr_id] = *smgr;
++    if (smgr->smgr_init) smgr->smgr_init();
++    NSmgr++;
++    ereport(LOG, (errmsg("[pg_tde] storage manager registered: id=%d (total=%d)", our_smgr_id, NSmgr)));
++    return our_smgr_id;
++}

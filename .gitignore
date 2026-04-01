@@ -1,0 +1,8 @@
+*.o
+*.so
+*.a
+*.log
+core
+pg_srcdir/
+install/
+/tmp/pg*

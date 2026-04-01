@@ -1,0 +1,15 @@
+--- /tmp/pg16src/postgresql-16.8/src/include/storage/smgr.h	2025-02-17 21:13:08.000000000 +0000
++++ /tmp/pg16-mod/src/include/storage/smgr.h	2026-04-01 01:17:43.245281032 +0000
+@@ -111,6 +111,12 @@
+ 						  BlockNumber *nblocks);
+ extern void smgrimmedsync(SMgrRelation reln, ForkNumber forknum);
+ extern void AtEOXact_SMgr(void);
++
++/*
++ * smgr_register - Register a new storage manager (pg_tde extension)
++ * LIMITATION: Maximum 8 storage managers
++ */
++extern int smgr_register(const f_smgr *smgr, Size extra);
+ extern bool ProcessBarrierSmgrRelease(void);
+ 
+ #endif							/* SMGR_H */
